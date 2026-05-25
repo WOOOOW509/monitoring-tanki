@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Monitoring Tangki Air</title>
+    <style>
+        body { font-family: Arial; text-align: center; background: #f4f4f4; }
+        .card { background: white; width: 300px; margin: 50px auto; padding: 20px; border-radius: 10px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); }
+        .level-bar { height: 30px; width: 100%; background: #ddd; border-radius: 5px; margin: 20px 0; }
+        #progress { height: 100%; width: 0%; border-radius: 5px; transition: 0.5s; }
+        .status-badge { padding: 5px 10px; border-radius: 5px; color: white; font-weight: bold; }
+        .RED { background: red; } .YELLOW { background: orange; } .GREEN { background: green; }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h2>MONITORING TANGKI</h2>
+        <h1 id="level">0%</h1>
+        <div class="level-bar"><div id="progress"></div></div>
+        <p>Status: <span id="status" class="status-badge">MEMUAT...</span></p>
+        <p><small>Update Terakhir: <span id="time">-</span></small></p>
+    </div>
+
+    <script>
+        setInterval(() => {
+            fetch('/data').then(response => response.json()).then(data => {
+                document.getElementById('level').innerText = data.level + "%";
+                document.getElementById('time').innerText = data.time;
+                document.getElementById('status').innerText = data.status;
+                
+                let prog = document.getElementById('progress');
+                let badge = document.getElementById('status');
+                prog.style.width = data.level + "%";
+
+                if(data.level < 25) { prog.style.background = 'red'; badge.className = 'status-badge RED'; }
+                else if(data.level < 75) { prog.style.background = 'orange'; badge.className = 'status-badge YELLOW'; }
+                else { prog.style.background = 'green'; badge.className = 'status-badge GREEN'; }
+            });
+        }, 1000);
+    </script>
+</body>
+</html>
